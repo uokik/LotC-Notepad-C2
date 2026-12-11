@@ -1,4 +1,4 @@
-# LoTC-Notepad
+# LotC-Notepad-C2
 ## A lightweight Living off the Cloud Command & Control (C2) implementation
 
 > A small proof of concept implementation that uses a cloud-hosted
@@ -21,7 +21,7 @@ Communication between the components is performed through encrypted note content
 - Built-in command handling
 
 ## Architecture
-![Architecture diagram](image/Untitled-2026-09-19-1822.png)
+![Architecture diagram](image/Untitled-2026-11-16-2032.png)
 
 ## Build
 ### Requirements:
